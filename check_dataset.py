@@ -25,11 +25,14 @@ def check_duplicates():
     for name, dataset in splits.items():
         for i in tqdm(range(len(dataset)), desc=name):
 
-            if name == "test":
-                path, label = dataset.samples[i]
-            else:
-                index = dataset.indices[i]
-                path, label = dataset.dataset.samples[index]
+            index = dataset.indices[i]
+            path, label = dataset.dataset.samples[index]
+
+            #if name == "test":
+            #    path, label = dataset.samples[i]
+            #else:
+            #    index = dataset.indices[i]
+            #    path, label = dataset.dataset.samples[index]
 
             digest = hash_image(path)
             hashes[digest].append((name, path, label))
