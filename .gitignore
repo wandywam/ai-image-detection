@@ -1,0 +1,20 @@
+#Python
+.venv/
+__pycache__/
+*.pyc
+
+#Dataset
+data/
+
+#Trained model weights
+models/*.pth
+models/*.pt
+
+#Mac
+.DS_Store
+
+#IDE
+.vscode/
+
+#Environment variables
+.env
