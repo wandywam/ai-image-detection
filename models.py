@@ -55,6 +55,17 @@ def build_resnet18(pretrained=True):
 
     return model
 
+def build_finetuned_resnet18():
+    model = build_resnet18(pretrained=False)
+
+    model.load_state_dict(torch.load("models/resnet18_best.pth", map_location="cpu", weights_only=True))
+
+    #unfreezing last block
+    for param in model.layer4.parameters():
+        param.requires_grad = True
+
+    return model
+
 
 def count_parameters(model):
     return sum(p.numel() for p in model.parameters() if p.requires_grad)

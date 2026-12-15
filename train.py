@@ -9,8 +9,7 @@ import torch.nn as nn
 import torch.optim as optim
 from tqdm import tqdm
 from dataset import get_dataloaders, SEED
-from models import CustomCNN, build_resnet18, count_parameters
-
+from models import (CustomCNN, build_resnet18, build_finetuned_resnet18,count_parameters)
 
 def set_seed(seed): #get same seed (dataset.py)
     random.seed(seed)
@@ -33,10 +32,14 @@ def get_device():
 def train_one_epoch(model, loader, criterion, optimizer, device):
     model.train()
 
-    #"eval mode" means weights dont change here
-    if isinstance(model, nn.Module) and hasattr(model, "fc"):
+    if hasattr(model, "fc"):
         model.eval()
+    #training for classifier
         model.fc.train()
+
+    #training for layer4 if it unfrozen
+        if any(p.requires_grad for p in model.layer4.parameters()):
+            model.layer4.train()
 
     total_loss = 0
     correct = 0
@@ -96,8 +99,10 @@ def train(args):
 
     if args.model == "cnn":
         model = CustomCNN()
-    else:
+    elif args.model == "resnet18":
         model = build_resnet18(pretrained=True)
+    else:
+        model = build_finetuned_resnet18()
 
     model = model.to(device)
 
@@ -162,7 +167,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     #so can change my way settings easier thru terminal
 
-    parser.add_argument("--model", choices=["cnn", "resnet18"], default="cnn")
+    parser.add_argument("--model", choices=["cnn", "resnet18", "resnet18_finetuned"], default="cnn")
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--lr", type=float, default=0.001)
